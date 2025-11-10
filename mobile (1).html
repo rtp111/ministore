@@ -1,0 +1,552 @@
+<., [10.11.2025 23:03]
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dark Mini Marketplace</title>
+<style>
+:root{
+  --bg:#0f1115;
+  --card:#121416;
+  --muted:#9aa3b2;
+  --accent:#6ee7b7; /* mint */
+  --accent-2:#38bdf8; /* blue */
+  --danger:#ff6b6b;
+  --glass: rgba(255,255,255,0.03);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family: Inter, "Segoe UI", system-ui, Roboto, Arial;
+  background: linear-gradient(180deg,#0b0c0f 0%, #0f1115 100%);
+  color:#e6eef6;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  min-height:100vh;
+  padding:24px 20px 120px; /* space for cart */
+}
+
+/* top bar */
+.header{
+  width:100%;
+  max-width:1200px;
+  margin:0 auto 22px;
+  display:flex;
+  align-items:center;
+  gap:16px;
+}
+.logo{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.logo .mark{
+  width:44px;height:44px;border-radius:10px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;color:#04111a;
+  box-shadow:0 6px 18px rgba(56,189,248,0.08), inset 0 -6px 20px rgba(0,0,0,0.2);
+}
+.site-title{font-size:18px;font-weight:600}
+.controls{
+  margin-left:auto;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+/* search */
+.search {
+  background:var(--glass);
+  border-radius:12px;
+  padding:8px 12px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:260px;
+  backdrop-filter: blur(6px);
+  border:1px solid rgba(255,255,255,0.03);
+}
+.search input{
+  background:transparent;border:0;outline:0;color:var(--muted);
+  width:220px;font-size:14px;
+}
+.search input::placeholder{color:rgba(255,255,255,0.25)}
+
+/* cart icon */
+.cart-btn{
+  position:relative;
+  width:48px;height:48px;border-radius:12px;background:linear-gradient(180deg,#131416, #0f1215);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid rgba(255,255,255,0.03);
+  transition:transform .18s ease, box-shadow .18s;
+}
+.cart-btn:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,0.5);}
+.cart-count{
+  position:absolute;
+  top:-6px;right:-6px;
+  background:var(--accent);
+  color:#04111a;
+  min-width:24px;height:24px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;font-weight:700;
+  box-shadow:0 6px 14px rgba(56,189,248,0.08);
+  transform-origin:center;
+}
+
+/* container */
+.container{
+  max-width:1200px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap:18px;
+  align-items:start;
+}
+
+/* product card */
+.card{
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-radius:14px;padding:0;overflow:hidden;
+  box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+  border:1px solid rgba(255,255,255,0.03);
+  transition: transform .28s cubic-bezier(.2,.9,.2,1), box-shadow .28s;
+}
+.card:hover{transform:translateY(-8px);box-shadow:0 20px 50px rgba(2,6,23,0.65);}
+
+/* image area with badge */
+.card .thumb{
+  position:relative;height:160px;overflow:hidden;
+  background:linear-gradient(180deg,#0f1720, #0b0d10);
+}
+.card img{
+  width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s;
+}
+.card:hover img{transform:scale(1.06)}
+.badge{
+  position:absolute;left:12px;top:12px;padding:6px 8px;border-radius:8px;
+  background:rgba(0,0,0,0.36);font-size:12px;color:var(--accent);backdrop-filter: blur(4px);
+  border:1px solid rgba(255,255,255,0.03);
+}
+
+/* info */
+.info{padding:14px 14px 18px}
+.info h4{margin:0 0 8px;font-size:16px}
+.info .desc{font-size:13px;color:var(--muted);margin-bottom:8px}
+.price-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.price{font-weight:700;color:#ecf9f0}
+.actions{margin-top:12px;display:flex;gap:10px}
+.btn{
+
+., [10.11.2025 23:03]
+padding:10px 12px;border-radius:10px;border:0;cursor:pointer;font-weight:600;
+  transition:transform .18s, box-shadow .18s;
+}
+.btn:active{transform:scale(.98)}
+.btn.secondary{
+  background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.03);
+}
+.btn.primary{
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#04111a;
+  box-shadow:0 8px 30px rgba(56,189,248,0.06);
+}
+
+/* modal */
+.modal-back{
+  position:fixed;inset:0;background:rgba(2,6,23,0.6);display:none;align-items:center;justify-content:center;
+  z-index:1200;padding:20px;
+}
+.modal{
+  width:100%;max-width:760px;background:#0b0d10;border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,0.04);
+  box-shadow:0 30px 80px rgba(2,6,23,0.7);
+  display:flex;gap:18px;color:var(--muted);
+}
+.modal img{width:40%;height:220px;object-fit:cover;border-radius:8px}
+.modal .m-info{flex:1}
+.modal .m-info h3{color:#e9fbf2;margin:0 0 8px}
+.modal .m-info p{margin:0 0 12px;color:var(--muted)}
+.modal .m-info .meta{font-weight:700;color:var(--accent);margin-top:8px}
+
+/* cart panel at bottom */
+.cart-panel{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:1100;
+  width:90%;max-width:960px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-radius:12px;padding:12px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 12px 40px rgba(2,6,23,0.6);
+}
+
+/* cart list */
+.cart-list{max-height:220px;overflow:auto;padding-right:6px}
+.cart-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,0.02)}
+.cart-row .left{display:flex;gap:10px;align-items:center}
+.cart-row img{width:46px;height:46px;object-fit:cover;border-radius:6px}
+
+/* totals */
+.totals{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-weight:700;color:#dffbf0}
+
+/* small helper */
+.empty-note{text-align:center;color:var(--muted);padding:16px 0}
+
+/* animation for cart-count bump */
+.bump {
+  animation: bump 0.4s ease;
+}
+@keyframes bump {
+  0%{transform:scale(1)}
+  30%{transform:scale(1.35)}
+  60%{transform:scale(.95)}
+  100%{transform:scale(1)}
+}
+
+/* responsive: 3 columns -> 2 -> 1 */
+@media (max-width:1000px){ .container{grid-template-columns:repeat(2,1fr);} }
+@media (max-width:620px){
+  .container{grid-template-columns:1fr}
+  .thumb{height:200px}
+  body{padding:16px 12px 180px}
+  .modal{flex-direction:column;align-items:center}
+  .modal img{width:100%;height:200px}
+}
+
+/* small scrollbar style for cart */
+.cart-list::-webkit-scrollbar{width:8px}
+.cart-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.03);border-radius:8px}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">
+    <div class="mark">MP</div>
+    <div>
+      <div class="site-title">DarkMarket</div>
+      <div style="font-size:12px;color:var(--muted)">Мини-маркетплейс — витрина</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="opacity:.7">
+        <path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="1.6" fill="none"/>
+      </svg>
+      <input id="searchInput" placeholder="Поиск товара..." oninput="filterProducts()" />
+    </div>
+
+    <div class="cart-btn" id="cartIcon" onclick="toggleCartPanel()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 6h15l-1.5 9h-12z" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="cart-count" id="cartCount">0</div>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT GRID: 12 items (3 cols x 4 rows) -->
+<div class="container" id="productGrid">
+
+., [10.11.2025 23:03]
+<!-- Card template items: update img src / price / title / desc -->
+  <!-- 1 -->
+  <div class="card" data-title="Кожаный рюкзак" data-price="7500">
+    <div class="thumb"><img src="https://avatars.mds.yandex.net/i?id=75d6c69c4f4f0fa885412eac5e510cc2_l-9138191-images-thumbs&n=13" alt=""><div class="badge">Мода</div></div>
+    <div class="info">
+      <h4>Кожаный рюкзак</h4>
+      <div class="desc">Стильный городской рюкзак среднего размера.</div>
+      <div class="price-row"><div class="price">7 500 ₽</div><div class="muted">Доставка</div></div>
+      <div class="actions">
+        <button class="btn secondary" onclick="openModal(this)">Подробнее</button>
+        <button class="btn primary" onclick="buyAnimated(this,'Кожаный рюкзак',7500)">Купить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="card" data-title="Наушники Pro" data-price="14999">
+    <div class="thumb"><img src="https://i.pinimg.com/736x/0c/f5/d3/0cf5d31ef641edc3f1e11fd2ae9fe0fc.jpg" alt=""><div class="badge">Электроника</div></div>
+    <div class="info">
+      <h4>Наушники Pro</h4>
+      <div class="desc">Шумоподавление, долгий заряд.</div>
+      <div class="price-row"><div class="price">14 999 ₽</div><div class="muted">Гарантия</div></div>
+      <div class="actions">
+        <button class="btn secondary" onclick="openModal(this)">Подробнее</button>
+        <button class="btn primary" onclick="buyAnimated(this,'Наушники Pro',14999)">Купить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="card" data-title="Ручная лампа" data-price="2999">
+    <div class="thumb"><img src="https://img01.kupiprodai.ru/092022/1663710037210.png" alt=""><div class="badge">Хендмейд</div></div>
+    <div class="info">
+      <h4>Ручная лампа</h4>
+      <div class="desc">Декоративная лампа ручной работы.</div>
+      <div class="price-row"><div class="price">2 999 ₽</div><div class="muted">Эксклюзив</div></div>
+      <div class="actions">
+        <button class="btn secondary" onclick="openModal(this)">Подробнее</button>
+        <button class="btn primary" onclick="buyAnimated(this,'Ручная лампа',2999)">Купить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="card" data-title="Фитнес-браслет" data-price="5499">
+    <div class="thumb"><img src="https://mir-s3-cdn-cf.behance.net/projects/max_808/7baa1c150796417.Y3JvcCwxNDAwLDEwOTUsMCw4Ng.png" alt=""><div class="badge">Гаджеты</div></div>
+    <div class="info">
+      <h4>Фитнес-браслет</h4>
+      <div class="desc">Шагомер, пульсометр и уведомления.</div>
+      <div class="price-row"><div class="price">5 499 ₽</div><div class="muted">Популярно</div></div>
+      <div class="actions">
+        <button class="btn secondary" onclick="openModal(this)">Подробнее</button>
+        <button class="btn primary" onclick="buyAnimated(this,'Фитнес-браслет',5499)">Купить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="card" data-title="Кофеварка" data-price="25999">
+    <div class="thumb"><img src="https://img01.kupiprodai.ru/042022/1650939146263.jpeg" alt=""><div class="badge">Дом</div></div>
+    <div class="info">
+      <h4>Кофеварка</h4>
+      <div class="desc">Капельная, компактная, с таймером.</div>
+      <div class="price-row"><div class="price">25 999 ₽</div><div class="muted">Новая</div></div>
+      <div class="actions">
+        <button class="btn secondary" onclick="openModal(this)">Подробнее</button>
+        <button class="btn primary" onclick="buyAnimated(this,'Кофеварка',25999)">Купить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="card" data-title="Джинсы Slim" data-price="3999">
+    <div class="thumb"><img src="https://cdn.freelance.ru/download/3562233/file.jpg" alt=""><div class="badge">Одежда</div></div>
+    <div class="info">
+      <h4>Джинсы Slim</h4>
+      <div class="desc">Удобная посадка и современный крой.</div>
+      <div class="price-row"><div class="price">3 999 ₽</div><div class="muted">Сезон</div></div>
+      <div class="actions">
+        <button class="btn secondary" onclick="openModal(this)">Подробнее</button>
+        <button class="btn primary" onclick="buyAnimated(this,'Джинсы Slim',3999)">Купить</button>
+      </div>
+    </div>
+  </div>
+
+., [10.11.2025 23:03]
+<!-- 7 -->
+  <div class="card" data-title="Игровая мышь" data-price="6499">
+    <div class="thumb"><img src="https://i.pinimg.com/736x/cd/38/ba/cd38ba776a8e0f6f19656fec1091c860.jpg" alt=""><div class="badge">Геймер</div></div>
+    <div class="info">
+      <h4>Игровая мышь</h4>
+      <div class="desc">5000 DPI и RGB подсветка.</div>
+      <div class="price-row"><div class="price">6 499 ₽</div><div class="muted">Хит</div></div>
+      <div class="actions">
+        <button class="btn secondary" onclick="openModal(this)">Подробнее</button>
+        <button class="btn primary" onclick="buyAnimated(this,'Игровая мышь',6499)">Купить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8 -->
+  <div class="card" data-title="Смарт-часы" data-price="45999">
+    <div class="thumb"><img src="https://mir-s3-cdn-cf.behance.net/projects/808/ce5e20218561779.Y3JvcCwxMTUwLDkwMCwyMjUsMA.png" alt=""><div class="badge">Электроника</div></div>
+    <div class="info">
+      <h4>Смарт-часы</h4>
+      <div class="desc">Премиум-модель с AMOLED экраном.</div>
+      <div class="price-row"><div class="price">45 999 ₽</div><div class="muted">Топ</div></div>
+      <div class="actions">
+        <button class="btn secondary" onclick="openModal(this)">Подробнее</button>
+        <button class="btn primary" onclick="buyAnimated(this,'Смарт-часы',45999)">Купить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9 -->
+  <div class="card" data-title="Камера 4K" data-price="129999">
+    <div class="thumb"><img src="https://mir-s3-cdn-cf.behance.net/projects/max_808/3bc577150424277.Y3JvcCw3ODQsNjEzLDcsMTU.png" alt=""><div class="badge">Фото</div></div>
+    <div class="info">
+      <h4>Камера 4K</h4>
+      <div class="desc">Профессиональная съёмка и стабилизация.</div>
+      <div class="price-row"><div class="price">129 999 ₽</div><div class="muted">Профи</div></div>
+      <div class="actions">
+        <button class="btn secondary" onclick="openModal(this)">Подробнее</button>
+        <button class="btn primary" onclick="buyAnimated(this,'Камера 4K',129999)">Купить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10 -->
+  <div class="card" data-title="Кресло игровое" data-price="19999">
+    <div class="thumb"><img src="https://mir-s3-cdn-cf.behance.net/projects/max_808/2e4f69125483093.Y3JvcCwxOTk5LDE1NjQsMCww.png" alt=""><div class="badge">Мебель</div></div>
+    <div class="info">
+      <h4>Кресло игровое</h4>
+      <div class="desc">Эргономичное и комфортное.</div>
+      <div class="price-row"><div class="price">19 999 ₽</div><div class="muted">Комфорт</div></div>
+      <div class="actions">
+        <button class="btn secondary" onclick="openModal(this)">Подробнее</button>
+        <button class="btn primary" onclick="buyAnimated(this,'Кресло игровое',19999)">Купить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11 -->
+  <div class="card" data-title="Стол письменный" data-price="8999">
+    <div class="thumb"><img src="https://avatars.mds.yandex.net/i?id=4af1376c196599e3bc38aaaecb8606e0_l-10310276-images-thumbs&n=13" alt=""><div class="badge">Дом</div></div>
+    <div class="info">
+      <h4>Стол письменный</h4>
+      <div class="desc">Лаконичный дизайн, большая столешница.</div>
+      <div class="price-row"><div class="price">8 999 ₽</div><div class="muted">Хит</div></div>
+      <div class="actions">
+        <button class="btn secondary" onclick="openModal(this)">Подробнее</button>
+        <button class="btn primary" onclick="buyAnimated(this,'Стол письменный',8999)">Купить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12 -->
+  <div class="card" data-title="Набор ножей" data-price="3499">
+    <div class="thumb"><img src="https://avatars.mds.yandex.net/i?id=defe66fc976fdae9ada39f9d85891787_l-5488843-images-thumbs&n=13" alt=""><div class="badge">Кухня</div></div>
+    <div class="info">
+      <h4>Набор ножей</h4>
+      <div class="desc">Нержавеющая сталь, набор из 6 штук.</div>
+      <div class="price-row"><div class="price">3 499 ₽</div><div class="muted">Популярно</div></div>
+      <div class="actions">
+        <button class="btn secondary" onclick="openModal(this)">Подробнее</button>
+        <button class="btn primary" onclick="buyAnimated(this,'Набор ножей',3499)">Купить</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+., [10.11.2025 23:03]
+<!-- Modal -->
+<div class="modal-back" id="modalBack" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <img id="modalImg" src="" alt="">
+    <div class="m-info">
+      <h3 id="modalTitle">Название</h3>
+      <p id="modalDesc">Описание товара...</p>
+      <div>Цена: <span id="modalPrice" style="color:var(--accent);font-weight:800">0 ₽</span></div>
+      <div class="meta" id="modalMeta"></div>
+      <div style="margin-top:12px">
+        <button class="btn primary" id="modalBuy">Купить</button>
+        <button class="btn secondary" onclick="closeModal()">Закрыть</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cart Panel (bottom) -->
+<div class="cart-panel" id="cartPanel">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div style="font-weight:800">Твоя корзина</div>
+    <div style="color:var(--muted);font-size:13px">Считает сумму и комиссию автоматически</div>
+  </div>
+
+  <div class="cart-list" id="cartList">
+    <div class="empty-note">Корзина пуста — добавь товар</div>
+  </div>
+
+  <div class="totals" id="cartTotals">
+    <!-- totals injected here -->
+  </div>
+</div>
+
+<script>
+/* DATA + CART */
+let cart = []; // {id,title,price,qty,img}
+const cartCountEl = document.getElementById('cartCount');
+const cartList = document.getElementById('cartList');
+const cartTotals = document.getElementById('cartTotals');
+const cartIcon = document.getElementById('cartIcon');
+
+/* commission function per your rules */
+function getCommission(price){
+  if(price < 10000) return price * 0.05;
+  if(price < 50000) return price * 0.07;
+  if(price < 150000) return price * 0.09;
+  return Math.min(price * 0.11, 25000);
+}
+
+/* Helpers */
+function formatRub(x){ return x.toLocaleString('ru-RU') + ' ₽'; }
+
+/* Add to cart logic (by name) */
+function addToCartObj(item){
+  const found = cart.find(i => i.title === item.title);
+  if(found){ found.qty += 1; } else { cart.push({...item, qty:1}); }
+  updateCartUI();
+}
+
+/* Animated buy: clones image, flies to cart icon, bumps counter */
+function buyAnimated(btn, title, price){
+  const card = btn.closest('.card');
+  const img = card.querySelector('img');
+  const src = img.src;
+  const item = { title, price, img:src };
+
+  // clone animation
+  const rect = img.getBoundingClientRect();
+  const clone = img.cloneNode(true);
+  clone.style.position='absolute';
+  clone.style.left = rect.left + 'px';
+  clone.style.top = rect.top + 'px';
+  clone.style.width = rect.width + 'px';
+  clone.style.height = rect.height + 'px';
+  clone.style.objectFit='cover';
+  clone.style.zIndex=9999;
+  clone.style.borderRadius='8px';
+  clone.style.transition='transform .8s ease, left .8s ease, top .8s ease, opacity .8s ease';
+  document.body.appendChild(clone);
+
+  const cartRect = cartIcon.getBoundingClientRect();
+  const dx = cartRect.left + cartRect.width/2 - (rect.left + rect.width/2);
+  const dy = cartRect.top + cartRect.height/2 - (rect.top + rect.height/2);
+
+  // force reflow
+  requestAnimationFrame(()=> {
+    clone.style.transform = translate(${dx}px, ${dy}px) scale(.12);
+    clone.style.opacity = '0';
+  });
+  clone.addEventListener('transitionend',()=> clone.remove());
+
+  // visual highlight
+  card.classList.add('highlight');
+  setTimeout(()=>card.classList.remove('highlight'),600);
+
+  addToCartObj(item);
+
+  // notification small popup
+  showNotification(${title} добавлен(ы) в корзину);
+
+  // bump cart count
+  cartCountEl.classList.add('bump');
+  setTimeout(()=>cartCountEl.classList.remove('bump'),420);
+}
+
+/* Update cart UI */
+function updateCartUI(){
+  // count
+  const totalItems = cart.reduce((s,i)=>s+i.qty,0);
+  cartCountEl.textContent = totalItems;
+
+  // list
+  if(cart.length === 0){
+    cartList.innerHTML = '<div class="empty-note">Корзина пуста — добавь товар</div>';
+
+., [10.11.2025 23:03]
+cartTotals.innerHTML = '';
+    return;
+  }
+  let html = '';
+  let sum=0, commission=0;
+  cart.forEach((it,idx)=>{
+    sum += it.price * it.qty;
+    commission += getCommission(it.price) * it.qty;
+    html += `<div class="cart-row">
+      <div class="left">
+        <img src="${it.img}" alt="">
+        <div>
+          <div style="font-weight:700">${it.title}</div>
+          <div style="color:var(--muted);font-size:13px">${it.qty} × ${formatRub(it.price)}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button onclick="changeQty(${idx},-1)" style="background:#2a2
